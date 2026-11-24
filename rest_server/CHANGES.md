@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 0.15.0-1 (2026-11-24)
+
+### Features
+
+- Update rest-server to version 0.15.0
+
 ## 0.14.0-7 (2026-10-21)
 
 ### Changes
