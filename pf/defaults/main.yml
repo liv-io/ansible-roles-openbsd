@@ -68,6 +68,10 @@ pf_macros_all: {}
 pf_macros_group: {}
 pf_macros_host: {}
 
+pf_mail_from_address: "root@{{ansible_domain}}"
+pf_mail_state: False
+pf_mail_to_address: ["admin@{{ansible_domain}}"]
+
 pf_normalization_scrub: |
   # scrub incoming traffic
   match in from any to any scrub (reassemble tcp)
@@ -88,6 +92,9 @@ pf_options_state_defaults: []
 pf_options_state_policy: 'floating'
 pf_options_timeouts: {}
 
+pf_prometheus_state: False
+pf_prometheus_textfile_collector: '/var/node_exporter/textfile_collector'
+
 pf_queues_default: ''
 pf_queues_all: ''
 pf_queues_group: ''
@@ -102,3 +109,10 @@ pf_tables_default: |
 pf_tables_all: ''
 pf_tables_group: ''
 pf_tables_host: ''
+
+pf_validate_config_day: '*'
+pf_validate_config_hour: '*'
+pf_validate_config_minute: '*/30'
+pf_validate_config_month: '*'
+pf_validate_config_state: False
+pf_validate_config_weekday: '*'

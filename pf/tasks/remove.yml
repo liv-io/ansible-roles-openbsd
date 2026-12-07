@@ -10,6 +10,21 @@
   tags:
     - pf
 
+- name: remove cron pf_validate-config
+  cron:
+    state: absent
+    name: "{{cron_name_pf_validate_config}}"
+    user: "{{cron_user_pf_validate_config}}"
+  tags:
+    - pf
+
+- name: remove file pf_validate-config
+  file:
+    state: absent
+    path: "{{file_dst_pf_validate_config}}"
+  tags:
+    - pf
+
 - name: status pf
   command: "{{command_cmd_status_pf}}"
   register: register_status_pf

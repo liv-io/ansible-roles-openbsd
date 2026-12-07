@@ -302,6 +302,36 @@ vars:
         rest_server: 10.1.1.15
       None: {}
 
+`pf_mail_from_address`
+
+    Description: Define the 'pf_mail_from_address' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : String
+    Default    : "root@{{ansible_domain}}"
+    Options    :
+      Examples: 'root@domain.tld' | 'admin@domain.tld' | 'user@domain.tld'
+
+`pf_mail_to_address`
+
+    Description: Define the 'pf_mail_to_address' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : Array
+    Default    : ["admin@{{ansible_domain}}"]
+    Options    :
+      Examples: ['root@domain.tld'] | ['root@domain.tld', 'admin@domain.tld']
+                ['root@domain.tld', 'admin@domain.tld', 'user@domain.tld']
+
+`pf_mail_state`
+
+    Description: Control the 'pf_mail_state' option.
+    Required   : False
+    Value      : Predetermined
+    Type       : Boolean
+    Default    : False
+    Options    : True | False
+
 `pf_normalization_scrub`
 
     Description: Define the 'pf_normalization_scrub' option.
@@ -545,6 +575,25 @@ vars:
         queue other parent root_data bandwidth 50M max 500M default
       None    : ''
 
+`pf_prometheus_state`
+
+    Description: Control the 'pf_prometheus_state' option.
+    Required   : False
+    Value      : Predetermined
+    Type       : Boolean
+    Default    : False
+    Options    : True | False
+
+`pf_prometheus_textfile_collector`
+
+    Description: Define the 'pf_prometheus_textfile_collector' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : String
+    Default    : '/var/node_exporter/textfile_collector'
+    Options    :
+      Examples: '/var/node_exporter/textfile_collector'
+
 `pf_tables_default`
 
     Description: Define the 'pf_tables_default' option.
@@ -608,6 +657,65 @@ vars:
         # unique local addresses (RFC 4193)
         table <rfc4193> const { fc00::/7 }
       None    : ''
+
+`pf_validate_config_day`
+
+    Description: Define the 'pf_validate_config_day' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : Integer, String
+    Default    : '*'
+    Options    :
+      Examples: '1' | '*/2'
+
+`pf_validate_config_hour`
+
+    Description: Define the 'pf_validate_config_hour' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : Integer, String
+    Default    : '5'
+    Options    :
+      Examples: '5' | '*/6'
+
+`pf_validate_config_minute`
+
+    Description: Define the 'pf_validate_config_minute' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : Integer, String
+    Default    : '*/30'
+    Options    :
+      Examples: '42' | '*/30'
+
+`pf_validate_config_month`
+
+    Description: Define the 'pf_validate_config_month' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : Integer, String
+    Default    : '*'
+    Options    :
+      Examples: '10' | '*/1'
+
+`pf_validate_config_state`
+
+    Description: Control the 'pf_validate_config_state' option.
+    Required   : False
+    Value      : Predetermined
+    Type       : Boolean
+    Default    : False
+    Options    : True | False
+
+`pf_validate_config_weekday`
+
+    Description: Define the 'pf_validate_config_weekday' option.
+    Required   : False
+    Value      : Arbitrary
+    Type       : Integer, String
+    Default    : '*'
+    Options    :
+      Examples: '6' | 'Saturday'
 
 ## Conflicts
 

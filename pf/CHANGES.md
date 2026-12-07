@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 3.6.1 (2026-12-07)
+
+### Features
+
+- Add script and cronjob for periodic config validation
+
 ## 3.6.0 (2026-10-21)
 
 ### Changes

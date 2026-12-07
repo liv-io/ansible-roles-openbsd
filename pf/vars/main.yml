@@ -68,6 +68,23 @@ file_mode_includes_conf: '0600'
 file_owner_includes_conf: 'root'
 file_group_includes_conf: 'wheel'
 
+# pf_validate-config
+file_src_pf_validate_config: 'pf_validate-config'
+file_dst_pf_validate_config: '/usr/local/sbin/pf_validate-config'
+file_mode_pf_validate_config: '0754'
+file_owner_pf_validate_config: 'root'
+file_group_pf_validate_config: 'wheel'
+
+# pf_validate-config
+cron_name_pf_validate_config: 'pf: Validate Config'
+cron_day_pf_validate_config: "{{pf_validate_config_day}}"
+cron_hour_pf_validate_config: "{{pf_validate_config_hour}}"
+cron_minute_pf_validate_config: "{{pf_validate_config_minute}}"
+cron_month_pf_validate_config: "{{pf_validate_config_month}}"
+cron_weekday_pf_validate_config: "{{pf_validate_config_weekday}}"
+cron_user_pf_validate_config: "{{file_owner_pf_validate_config}}"
+cron_job_pf_validate_config: "{{file_dst_pf_validate_config}}"
+
 # check pf
 command_cmd_check_pf: 'pfctl -s info | grep -iq "^status: enabled.*"'
 

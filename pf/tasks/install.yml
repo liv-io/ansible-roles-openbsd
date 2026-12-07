@@ -19,3 +19,13 @@
     group: "{{file_group_pf_d}}"
   tags:
     - pf
+
+- name: create file pf_validate-config
+  template:
+    src: "{{file_src_pf_validate_config}}"
+    dest: "{{file_dst_pf_validate_config}}"
+    mode: "{{file_mode_pf_validate_config}}"
+    owner: "{{file_owner_pf_validate_config}}"
+    group: "{{file_group_pf_validate_config}}"
+  tags:
+    - pf

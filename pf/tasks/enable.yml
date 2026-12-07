@@ -128,6 +128,21 @@
   tags:
     - pf
 
+- name: create cron pf_validate-config
+  cron:
+    state: present
+    disabled: "{{True if (pf_validate_config_state == False) else False}}"
+    name: "{{cron_name_pf_validate_config}}"
+    day: "{{cron_day_pf_validate_config}}"
+    hour: "{{cron_hour_pf_validate_config}}"
+    minute: "{{cron_minute_pf_validate_config}}"
+    month: "{{cron_month_pf_validate_config}}"
+    weekday: "{{cron_weekday_pf_validate_config}}"
+    user: "{{cron_user_pf_validate_config}}"
+    job: "{{cron_job_pf_validate_config}}"
+  tags:
+    - pf
+
 - name: status pf
   command: "{{command_cmd_status_pf}}"
   register: register_status_pf
