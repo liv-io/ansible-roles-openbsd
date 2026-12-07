@@ -11,7 +11,7 @@ lego_mail_state: False
 lego_mail_to_address: ["admin@{{ansible_domain}}"]
 
 lego_prometheus_state: False
-lego_prometheus_textfile_collector: '/var/local/node_exporter/textfile_collector'
+lego_prometheus_textfile_collector: '/var/node_exporter/textfile_collector'
 
 lego_renew_certificates_day: '*'
 lego_renew_certificates_hour: '5'

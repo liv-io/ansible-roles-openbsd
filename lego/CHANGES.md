@@ -10,6 +10,13 @@ The headers are:
 - enhancements
 - features
 
+## 5.9.0-21 (2026-12-07)
+
+### Bugs
+
+- Correct mail subject
+- Correct node_exporter textfile_collector path
+
 ## 5.9.0-1 (2026-12-07)
 
 ### Features
