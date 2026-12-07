@@ -117,9 +117,9 @@ consult the following sections.
     Options    :
       Examples: '/var/local/node_exporter/textfile_collector'
 
-`lego_discard_blocks_day`
+`lego_renew_certificates_day`
 
-    Description: Define the 'lego_discard_blocks_day' option.
+    Description: Define the 'lego_renew_certificates_day' option.
     Required   : False
     Value      : Arbitrary
     Type       : Integer, String
@@ -127,9 +127,9 @@ consult the following sections.
     Options    :
       Examples: '1' | '*/2'
 
-`lego_discard_blocks_hour`
+`lego_renew_certificates_hour`
 
-    Description: Define the 'lego_discard_blocks_hour' option.
+    Description: Define the 'lego_renew_certificates_hour' option.
     Required   : False
     Value      : Arbitrary
     Type       : Integer, String
@@ -137,9 +137,9 @@ consult the following sections.
     Options    :
       Examples: '5' | '*/6'
 
-`lego_discard_blocks_minute`
+`lego_renew_certificates_minute`
 
-    Description: Define the 'lego_discard_blocks_minute' option.
+    Description: Define the 'lego_renew_certificates_minute' option.
     Required   : False
     Value      : Arbitrary
     Type       : Integer, String
@@ -147,9 +147,9 @@ consult the following sections.
     Options    :
       Examples: '42' | '*/30'
 
-`lego_discard_blocks_month`
+`lego_renew_certificates_month`
 
-    Description: Define the 'lego_discard_blocks_month' option.
+    Description: Define the 'lego_renew_certificates_month' option.
     Required   : False
     Value      : Arbitrary
     Type       : Integer, String
@@ -157,9 +157,9 @@ consult the following sections.
     Options    :
       Examples: '10' | '*/1'
 
-`lego_discard_blocks_weekday`
+`lego_renew_certificates_weekday`
 
-    Description: Define the 'lego_discard_blocks_weekday' option.
+    Description: Define the 'lego_renew_certificates_weekday' option.
     Required   : False
     Value      : Arbitrary
     Type       : Integer, String
@@ -268,4 +268,3 @@ consult the following sections.
 
     Version: 7.9
     Version: 8.0
-
