@@ -79,7 +79,7 @@ consult the following sections.
 
 `lego_domains`
 
-    Description: Define the 'lego_mail_to_address' option.
+    Description: Define the 'lego_domains' option.
     Required   : False
     Value      : Arbitrary
     Type       : Array
@@ -97,25 +97,6 @@ consult the following sections.
     Default    : ''
     Options    :
       Examples: 'user@domain.tld' | 'admin@example.com'
-
-`fstrim_prometheus_state`
-
-    Description: Control the 'fstrim_prometheus_state' option.
-    Required   : False
-    Value      : Predetermined
-    Type       : Boolean
-    Default    : False
-    Options    : True | False
-
-`fstrim_prometheus_textfile_collector`
-
-    Description: Define the 'fstrim_prometheus_textfile_collector' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : String
-    Default    : '/var/local/node_exporter/textfile_collector'
-    Options    :
-      Examples: '/var/local/node_exporter/textfile_collector'
 
 `lego_renew_certificates_day`
 
@@ -212,9 +193,9 @@ consult the following sections.
     Required   : False
     Value      : Arbitrary
     Type       : String
-    Default    : '/var/local/node_exporter/textfile_collector'
+    Default    : '/var/node_exporter/textfile_collector'
     Options    :
-      Examples: '/var/local/node_exporter/textfile_collector'
+      Examples: '/var/node_exporter/textfile_collector'
 
 `lego_server`
 
