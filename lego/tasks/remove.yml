@@ -1,0 +1,40 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - lego
+
+- name: remove cron lego_renew-certificates
+  cron:
+    state: absent
+    name: "{{cron_name_lego_renew_certificates}}"
+    user: "{{cron_user_lego_renew_certificates}}"
+  tags:
+    - lego
+
+- name: remove file lego_renew-certificates
+  file:
+    state: absent
+    path: "{{file_dst_lego_renew_certificates}}"
+  tags:
+    - lego
+
+- name: remove file lego.dir
+  file:
+    state: absent
+    path: "{{file_dst_lego_dir}}"
+  tags:
+    - lego
+
+- name: remove file lego
+  file:
+    state: absent
+    path: "{{file_dst_lego}}/lego"
+  tags:
+    - lego
