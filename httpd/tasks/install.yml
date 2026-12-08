@@ -1,0 +1,59 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - httpd
+
+- name: create file httpd.d
+  file:
+    state: directory
+    path: "{{file_dst_httpd_d}}"
+    mode: "{{file_mode_httpd_d}}"
+    owner: "{{file_owner_httpd_d}}"
+    group: "{{file_group_httpd_d}}"
+  tags:
+    - httpd
+
+- name: stat file monit.d
+  stat:
+    path: "{{file_dst_monit_d}}"
+  register: register_monit_d
+  when: (httpd_monit_state == True)
+  tags:
+    - httpd
+
+- name: create file monit.d
+  file:
+    state: directory
+    path: "{{file_dst_monit_d}}"
+    mode: "{{file_mode_monit_d}}"
+    owner: "{{file_owner_monit_d}}"
+    group: "{{file_group_monit_d}}"
+  when: (httpd_monit_state == True) and (register_monit_d.stat.exists == False)
+  tags:
+    - httpd
+
+- name: stat file pf.d
+  stat:
+    path: "{{file_dst_pf_d}}"
+  register: register_pf_d
+  when: (httpd_pf_state == True)
+  tags:
+    - httpd
+
+- name: create file pf.d
+  file:
+    state: directory
+    path: "{{file_dst_pf_d}}"
+    mode: "{{file_mode_pf_d}}"
+    owner: "{{file_owner_pf_d}}"
+    group: "{{file_group_pf_d}}"
+  when: (httpd_pf_state == True) and (register_pf_d.stat.exists == False)
+  tags:
+    - httpd

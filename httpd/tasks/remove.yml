@@ -1,0 +1,55 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - httpd
+
+- name: disable httpd
+  command: "{{command_cmd_disable_httpd}}"
+  check_mode: False
+  when: register_info_httpd.rc == 0
+  tags:
+    - httpd
+
+- name: stop httpd
+  command: "{{command_cmd_stop_httpd}}"
+  check_mode: False
+  when: register_info_httpd.rc == 0
+  tags:
+    - httpd
+
+- name: remove file httpd.conf
+  file:
+    state: absent
+    path: "{{file_dst_httpd_conf}}"
+  tags:
+    - httpd
+
+- name: remove file httpd.d
+  file:
+    state: absent
+    path: "{{file_dst_httpd_d}}"
+  tags:
+    - httpd
+
+- name: remove file httpd.cfg
+  file:
+    state: absent
+    path: "{{file_dst_httpd_cfg}}"
+  notify: reload monit
+  tags:
+    - httpd
+
+- name: remove file httpd.pf
+  file:
+    state: absent
+    path: "{{file_dst_httpd_pf}}"
+  notify: reload pf
+  tags:
+    - httpd

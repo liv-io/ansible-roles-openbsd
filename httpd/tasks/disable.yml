@@ -1,0 +1,83 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - httpd
+
+- name: create file httpd.conf
+  template:
+    src: "{{file_src_httpd_conf}}"
+    dest: "{{file_dst_httpd_conf}}"
+    mode: "{{file_mode_httpd_conf}}"
+    owner: "{{file_owner_httpd_conf}}"
+    group: "{{file_group_httpd_conf}}"
+  notify: validate httpd
+  tags:
+    - httpd
+
+- name: remove file httpd.cfg
+  file:
+    state: absent
+    path: "{{file_dst_httpd_cfg}}"
+  notify: reload monit
+  tags:
+    - httpd
+
+- name: create file httpd.pf
+  template:
+    src: "{{file_src_httpd_pf}}"
+    dest: "{{file_dst_httpd_pf}}"
+    mode: "{{file_mode_httpd_pf}}"
+    owner: "{{file_owner_httpd_pf}}"
+    group: "{{file_group_httpd_pf}}"
+  notify: reload pf
+  when: (httpd_pf_state == True)
+  tags:
+    - httpd
+
+- name: remove file httpd.pf
+  file:
+    state: absent
+    path: "{{file_dst_httpd_pf}}"
+  notify: reload pf
+  when: (httpd_pf_state == False)
+  tags:
+    - httpd
+
+- name: status httpd
+  command: "{{command_cmd_status_httpd}}"
+  register: register_status_httpd
+  changed_when: (register_status_httpd.rc > 1)
+  failed_when: (register_status_httpd.rc > 1)
+  check_mode: False
+  tags:
+    - httpd
+
+- name: disable httpd
+  command: "{{command_cmd_disable_httpd}}"
+  check_mode: False
+  when: register_status_httpd.rc == 0
+  tags:
+    - httpd
+
+- name: check httpd
+  command: "{{command_cmd_check_httpd}}"
+  register: register_check_httpd
+  changed_when: (register_check_httpd.rc > 1)
+  failed_when: (register_check_httpd.rc > 1)
+  check_mode: False
+  tags:
+    - httpd
+
+- name: stop httpd
+  command: "{{command_cmd_stop_httpd}}"
+  check_mode: False
+  when: register_check_httpd.rc == 0
+  tags:
+    - httpd

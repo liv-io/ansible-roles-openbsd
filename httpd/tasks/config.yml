@@ -1,0 +1,38 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - httpd
+
+- name: create file config
+  template:
+    src: "{{file_src_config}}"
+    dest: "{{file_dst_httpd_d}}/{{item.name}}-{{item.port}}.conf"
+    mode: "{{file_mode_config}}"
+    owner: "{{file_owner_config}}"
+    group: "{{file_group_config}}"
+  loop: "{{httpd_config}}"
+  notify:
+    - validate httpd
+    - reload httpd
+  when: (item.state == True)
+  tags:
+    - httpd
+
+- name: remove file config
+  file:
+    state: absent
+    path: "{{file_dst_httpd_d}}/{{item.name}}-{{item.port}}.conf"
+  loop: "{{httpd_config}}"
+  notify:
+    - validate httpd
+    - reload httpd
+  when: (item.state == False)
+  tags:
+    - httpd

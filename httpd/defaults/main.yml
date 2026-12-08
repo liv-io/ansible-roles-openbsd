@@ -1,0 +1,18 @@
+---
+
+httpd_state: 'enable'
+
+httpd_config: []
+
+httpd_hsts_max_age: 31536000
+
+httpd_monit_state: False
+
+httpd_pf_filters: |
+  pass in inet proto tcp from { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } to port { 80, 443 } # http, https from internal private addresses
+  pass in inet6 proto tcp from fc00::/7 to port { 80, 443 } # http, https from unique local addresses
+
+httpd_pf_state: False
+
+httpd_tls_ecdhe: ['X25519MLKEM768', 'X25519', 'P-521', 'P-384']
+httpd_tls_protocols: ['TLSv1.2', 'TLSv1.3']

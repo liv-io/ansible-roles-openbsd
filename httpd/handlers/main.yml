@@ -1,0 +1,32 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+
+- name: check httpd
+  command: "{{command_cmd_check_httpd}}"
+
+- name: reload httpd
+  service:
+    state: reloaded
+    name: "{{service_name_httpd}}"
+
+- name: validate httpd
+  shell: "{{command_cmd_validate_httpd}}"
+
+- name: validate monit
+  shell: "{{command_cmd_validate_monit}}"
+
+- name: reload monit
+  shell: "{{command_cmd_reload_monit}}"
+
+- name: validate pf
+  shell: "{{command_cmd_validate_pf}}"
+
+- name: reload pf
+  shell: "{{command_cmd_reload_pf}}"

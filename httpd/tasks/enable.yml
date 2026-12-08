@@ -1,0 +1,100 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - httpd
+
+- name: create file httpd.conf
+  template:
+    src: "{{file_src_httpd_conf}}"
+    dest: "{{file_dst_httpd_conf}}"
+    mode: "{{file_mode_httpd_conf}}"
+    owner: "{{file_owner_httpd_conf}}"
+    group: "{{file_group_httpd_conf}}"
+  notify:
+    - validate httpd
+    - reload httpd
+  tags:
+    - httpd
+
+- name: create file httpd.cfg
+  template:
+    src: "{{file_src_httpd_cfg}}"
+    dest: "{{file_dst_httpd_cfg}}"
+    mode: "{{file_mode_httpd_cfg}}"
+    owner: "{{file_owner_httpd_cfg}}"
+    group: "{{file_group_httpd_cfg}}"
+  notify:
+    - validate monit
+    - reload monit
+  when: (httpd_monit_state == True)
+  tags:
+    - httpd
+
+- name: remove file httpd.cfg
+  file:
+    state: absent
+    path: "{{file_dst_httpd_cfg}}"
+  notify: reload monit
+  when: (httpd_monit_state == False)
+  tags:
+    - httpd
+
+- name: create file httpd.pf
+  template:
+    src: "{{file_src_httpd_pf}}"
+    dest: "{{file_dst_httpd_pf}}"
+    mode: "{{file_mode_httpd_pf}}"
+    owner: "{{file_owner_httpd_pf}}"
+    group: "{{file_group_httpd_pf}}"
+  notify: reload pf
+  when: (httpd_pf_state == True)
+  tags:
+    - httpd
+
+- name: remove file httpd.pf
+  file:
+    state: absent
+    path: "{{file_dst_httpd_pf}}"
+  notify: reload pf
+  when: (httpd_pf_state == False)
+  tags:
+    - httpd
+
+- name: status httpd
+  command: "{{command_cmd_status_httpd}}"
+  register: register_status_httpd
+  changed_when: (register_status_httpd.rc > 1)
+  failed_when: (register_status_httpd.rc > 1)
+  check_mode: False
+  tags:
+    - httpd
+
+- name: enable httpd
+  command: "{{command_cmd_enable_httpd}}"
+  check_mode: False
+  when: (register_status_httpd.rc == 1)
+  tags:
+    - httpd
+
+- name: check httpd
+  command: "{{command_cmd_check_httpd}}"
+  register: register_check_httpd
+  changed_when: (register_check_httpd.rc > 1)
+  failed_when: (register_check_httpd.rc > 1)
+  check_mode: False
+  tags:
+    - httpd
+
+- name: start httpd
+  command: "{{command_cmd_start_httpd}}"
+  check_mode: False
+  when: (register_check_httpd.rc == 1)
+  tags:
+    - httpd
