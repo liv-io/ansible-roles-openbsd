@@ -42,10 +42,45 @@
   tags:
     - opensmtpd
 
-- name: remove file secrets
-  file:
+- name: remove file credentials
+  template:
     state: absent
-    path: "{{file_dst_secrets}}"
+    path: "{{file_dst_credentials}}"
+  tags:
+    - opensmtpd
+
+- name: remove file vdomains
+  template:
+    state: absent
+    path: "{{file_dst_vdomains}}"
+  tags:
+    - opensmtpd
+
+- name: remove file vsenders
+  template:
+    state: absent
+    path: "{{file_dst_vsenders}}"
+  tags:
+    - opensmtpd
+
+- name: remove file vusers
+  template:
+    state: absent
+    path: "{{file_dst_vusers}}"
+  tags:
+    - opensmtpd
+
+- name: remove file whitelist-domains
+  template:
+    state: absent
+    path: "{{file_dst_whitelist_domains}}"
+  tags:
+    - opensmtpd
+
+- name: remove file whitelist-ips
+  template:
+    state: absent
+    path: "{{file_dst_whitelist_ips}}"
   tags:
     - opensmtpd
 
@@ -61,7 +96,7 @@
   lineinfile:
     state: absent
     regexp: "{{file_regexp_includes_conf}}"
-    dest: "{{file_dst_includes_conf}}"
+    path: "{{file_dst_includes_conf}}"
     create: True
   notify:
     - validate pf

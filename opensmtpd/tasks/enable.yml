@@ -18,21 +18,88 @@
     owner: "{{file_owner_aliases}}"
     group: "{{file_group_aliases}}"
   notify:
-    - start service opensmtpd
+    - start opensmtpd
     - smtpctl aliases
-    - restart service opensmtpd
+    - restart opensmtpd
   tags:
     - opensmtpd
 
-- name: create file secrets
+- name: create file credentials
   template:
-    src: "{{file_src_secrets}}"
-    dest: "{{file_dst_secrets}}"
-    mode: "{{file_mode_secrets}}"
-    owner: "{{file_owner_secrets}}"
-    group: "{{file_group_secrets}}"
+    src: "{{file_src_credentials}}"
+    dest: "{{file_dst_credentials}}"
+    mode: "{{file_mode_credentials}}"
+    owner: "{{file_owner_credentials}}"
+    group: "{{file_group_credentials}}"
+  notify:
+    - validate opensmtpd
+    - restart opensmtpd
   no_log: True
-  notify: restart service opensmtpd
+  tags:
+    - opensmtpd
+
+- name: create file vdomains
+  template:
+    src: "{{file_src_vdomains}}"
+    dest: "{{file_dst_vdomains}}"
+    mode: "{{file_mode_vdomains}}"
+    owner: "{{file_owner_vdomains}}"
+    group: "{{file_group_vdomains}}"
+  notify:
+    - validate opensmtpd
+    - restart opensmtpd
+  tags:
+    - opensmtpd
+
+- name: create file vsenders
+  template:
+    src: "{{file_src_vsenders}}"
+    dest: "{{file_dst_vsenders}}"
+    mode: "{{file_mode_vsenders}}"
+    owner: "{{file_owner_vsenders}}"
+    group: "{{file_group_vsenders}}"
+  notify:
+    - validate opensmtpd
+    - restart opensmtpd
+  tags:
+    - opensmtpd
+
+- name: create file vusers
+  template:
+    src: "{{file_src_vusers}}"
+    dest: "{{file_dst_vusers}}"
+    mode: "{{file_mode_vusers}}"
+    owner: "{{file_owner_vusers}}"
+    group: "{{file_group_vusers}}"
+  notify:
+    - validate opensmtpd
+    - restart opensmtpd
+  tags:
+    - opensmtpd
+
+- name: create file whitelist-domains
+  template:
+    src: "{{file_src_whitelist_domains}}"
+    dest: "{{file_dst_whitelist_domains}}"
+    mode: "{{file_mode_whitelist_domains}}"
+    owner: "{{file_owner_whitelist_domains}}"
+    group: "{{file_group_whitelist_domains}}"
+  notify:
+    - validate opensmtpd
+    - restart opensmtpd
+  tags:
+    - opensmtpd
+
+- name: create file whitelist-ips
+  template:
+    src: "{{file_src_whitelist_ips}}"
+    dest: "{{file_dst_whitelist_ips}}"
+    mode: "{{file_mode_whitelist_ips}}"
+    owner: "{{file_owner_whitelist_ips}}"
+    group: "{{file_group_whitelist_ips}}"
+  notify:
+    - validate opensmtpd
+    - restart opensmtpd
   tags:
     - opensmtpd
 
@@ -43,7 +110,7 @@
     mode: "{{file_mode_smtpd_conf}}"
     owner: "{{file_owner_smtpd_conf}}"
     group: "{{file_group_smtpd_conf}}"
-  notify: restart service opensmtpd
+  notify: restart opensmtpd
   tags:
     - opensmtpd
 

@@ -1,0 +1,5 @@
+{{ansible_managed|comment(decoration='#')}}
+
+{% if not (opensmtpd_vusers == '') %}
+{{opensmtpd_vusers}}
+{% endif %}

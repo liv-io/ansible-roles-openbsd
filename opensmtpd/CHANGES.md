@@ -10,6 +10,27 @@ The headers are:
 - enhancements
 - features
 
+## 3.0.0 (2026-12-09)
+
+### Changes
+
+- Redesign to support local MTA, MSA and MX
+- Remove parameters `opensmtpd_action_all`, `opensmtpd_action_group`, `opensmtpd_action_host`
+- Remove parameters `opensmtpd_listen_all`, `opensmtpd_listen_group`, `opensmtpd_listen_host`
+- Remove parameters `opensmtpd_match_all`, `opensmtpd_match_group`, `opensmtpd_match_host`
+- Remove parameters `opensmtpd_secrets_all`, `opensmtpd_secrets_group`, `opensmtpd_secrets_host`
+- Remove parameters `opensmtpd_table_all`, `opensmtpd_table_group`, `opensmtpd_table_host`
+
+### Features
+
+- Add parameter `opensmtpd_credentials`
+- Add parameter `opensmtpd_config`
+- Add parameter `opensmtpd_vdomains`
+- Add parameter `opensmtpd_vsenders`
+- Add parameter `opensmtpd_vusers`
+- Add parameter `opensmtpd_whitelist_domains`
+- Add parameter `opensmtpd_whitelist_ips`
+
 ## 2.2.0 (2026-10-21)
 
 ### Changes

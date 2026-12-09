@@ -7,12 +7,47 @@ file_mode_aliases: '0644'
 file_owner_aliases: 'root'
 file_group_aliases: 'wheel'
 
-# secrets
-file_src_secrets: 'secrets'
-file_dst_secrets: '/etc/mail/secrets'
-file_mode_secrets: '0640'
-file_owner_secrets: 'root'
-file_group_secrets: '_smtpd'
+# credentials
+file_src_credentials: 'credentials'
+file_dst_credentials: '/etc/mail/credentials'
+file_mode_credentials: '0640'
+file_owner_credentials: 'root'
+file_group_credentials: '_smtpd'
+
+# vdomains
+file_src_vdomains: 'vdomains'
+file_dst_vdomains: '/etc/mail/vdomains'
+file_mode_vdomains: '0640'
+file_owner_vdomains: 'root'
+file_group_vdomains: '_smtpd'
+
+# vsenders
+file_src_vsenders: 'vsenders'
+file_dst_vsenders: '/etc/mail/vsenders'
+file_mode_vsenders: '0640'
+file_owner_vsenders: 'root'
+file_group_vsenders: '_smtpd'
+
+# vusers
+file_src_vusers: 'vusers'
+file_dst_vusers: '/etc/mail/vusers'
+file_mode_vusers: '0640'
+file_owner_vusers: 'root'
+file_group_vusers: '_smtpd'
+
+# whitelist-domains
+file_src_whitelist_domains: 'whitelist_domains'
+file_dst_whitelist_domains: '/etc/mail/whitelist_domains'
+file_mode_whitelist_domains: '0640'
+file_owner_whitelist_domains: 'root'
+file_group_whitelist_domains: '_smtpd'
+
+# whitelist-ips
+file_src_whitelist_ips: 'whitelist_ips'
+file_dst_whitelist_ips: '/etc/mail/whitelist_ips'
+file_mode_whitelist_ips: '0640'
+file_owner_whitelist_ips: 'root'
+file_group_whitelist_ips: '_smtpd'
 
 # smtpd.conf
 file_src_smtpd_conf: 'smtpd.conf'
@@ -81,6 +116,9 @@ command_cmd_status_opensmtpd: 'rcctl get smtpd status'
 
 # stop opensmtpd
 command_cmd_stop_opensmtpd: 'rcctl stop smtpd'
+
+# validate opensmtpd
+command_cmd_validate_opensmtpd: 'smtpd -n'
 
 # reload monit
 command_cmd_reload_monit: 'rcctl get monit > /dev/null 2>&1 && rcctl reload monit || true'

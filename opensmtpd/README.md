@@ -2,9 +2,8 @@
 
 ## Description
 
-OpenSMTPD is a FREE implementation of the server-side SMTP protocol as defined
-by RFC 5321, with some additional standard extensions. It allows ordinary
-machines to exchange e-mails with other systems speaking the SMTP protocol.
+smtpd is a Simple Mail Transfer Protocol (SMTP) daemon which can be used
+as a machine's primary mail system.
 
 For more information on the usage and available configuration options,
 consult the following sections.
@@ -29,15 +28,7 @@ consult the following sections.
     - role: opensmtpd
   vars:
     opensmtpd_state: 'enable'
-    opensmtpd_action_all:
-      - {config: {'action "local" mbox alias <aliases>'}, comment: 'Action: local'}
-      - {config: {'action "relay" relay host smtp+tls://user01_auth@mail.domain.tld auth <secrets>'}, comment: 'Action: relay'}
     opensmtpd_root_mail_address: 'root@domain.tld'
-    opensmtpd_secrets_all:
-      - {label: 'user01_auth', username: 'user01', password: 'S6_SD6B,Ybwt+Np-GuGEh+.p-xUeLbH3', comment: 'user01 credentials'}
-    opensmtpd_table_all:
-      - {config: {'table aliases file:/etc/mail/aliases'}, comment: 'Table: aliases'}
-      - {config: {'table secrets file:/etc/mail/secrets'}, comment: 'Table: secrets'}
 ```
 
 ### Disable
@@ -48,15 +39,7 @@ consult the following sections.
     - role: opensmtpd
   vars:
     opensmtpd_state: 'disable'
-    opensmtpd_action_all:
-      - {config: {'action "local" mbox alias <aliases>'}, comment: 'Action: local'}
-      - {config: {'action "relay" relay host smtp+tls://user01_auth@mail.domain.tld auth <secrets>'}, comment: 'Action: relay'}
     opensmtpd_root_mail_address: 'root@domain.tld'
-    opensmtpd_secrets_all:
-      - {label: 'user01_auth', username: 'user01', password: 'S6_SD6B,Ybwt+Np-GuGEh+.p-xUeLbH3', comment: 'user01 credentials'}
-    opensmtpd_table_all:
-      - {config: {'table aliases file:/etc/mail/aliases'}, comment: 'Table: aliases'}
-      - {config: {'table secrets file:/etc/mail/secrets'}, comment: 'Table: secrets'}
 ```
 
 ### Remove
@@ -97,112 +80,65 @@ consult the following sections.
       Remove  : 'false' | 'no' | 'remove'
       Inactive: 'quiesce' | 'inactive'
 
-`opensmtpd_action_all`
+`opensmtpd_credentials`
 
-    Description: Define the 'opensmtpd_action_all' option.
+    Description: Define the 'opensmtpd_credentials' option.
+                 Use `smtpctl encrypt`
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : [{config: {'action "local" mbox alias <aliases>'}, comment: 'Action: local'},
-                  {config: {'action "relay" relay host smtp://mail'}, comment: 'Action: relay'}]
+    Type       : String
+    Default    : ''
     Options    :
-      Examples: [{config: {'action "local" mbox alias <aliases>'}, comment: 'Action: local'},
-                 {config: {'action "relay" relay host smtp://mail'}, comment: 'Action: relay'}]
-      None    : []
+      Examples: |
+        user@example.com  $2b$09$GmF7KGWMlL9A1rGZ0RmfSu8TSyvR7FFKX1HamoUO6zIrI6rtTpbPW
+        admin@example.com  $2b$09$PrHJyMPx1aWSgnKHv6Tar.CnVRePm74PKMx1T97PZVNvq3qPOvCeC
+      None: ''
 
-`opensmtpd_action_group`
+`opensmtpd_config`
 
-    Description: Define the 'opensmtpd_action_group' option.
+    Description: Define the 'opensmtpd_config' option.
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
+    Type       : String
+    Default    : |
+      table aliases file:/etc/mail/aliases
+      listen on socket
+      listen on lo0
+      action "local" mbox alias <aliases>
+      action "relay" relay host smtp://mail
+      match from local for local action "local"
+      match for any action "relay"
     Options    :
-      Examples: [{config: {'action "local" mbox alias <aliases>'}, comment: 'Action: local'},
-                 {config: {'action "relay" relay host smtp://mail'}, comment: 'Action: relay'}]
-      None    : []
+      Examples: |
+        pki mail.example.com cert "/etc/lego/certificates/mail.example.com.crt"
+        pki mail.example.com key  "/etc/lego/certificates/mail.example.com.key"
 
-`opensmtpd_action_host`
+        smtp max-message-size 65M
+        queue compression
 
-    Description: Define the 'opensmtpd_action_host' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
-    Options    :
-      Examples: [{config: {'action "local" mbox alias <aliases>'}, comment: 'Action: local'},
-                 {config: {'action "relay" relay host smtp://mail'}, comment: 'Action: relay'}]
-      None    : []
+        table aliases       file:/etc/mail/aliases
+        table credentials   file:/etc/mail/credentials
+        table vsenders      file:/etc/mail/vsenders
+        table vdomains      file:/etc/mail/vdomains
+        table vusers        file:/etc/mail/vusers
+        table whitelist_ips file:/etc/mail/whitelist-ips
 
-`opensmtpd_listen_all`
+        filter "greylist" proc-exec "/usr/local/libexec/smtpd/filter-spfgreylist -wl-domain /etc/mail/whitelist-domains -wl-ip /etc/mail/whitelist-ips"
 
-    Description: Define the 'opensmtpd_listen_all' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : [{config: {'listen on lo0'}, comment: 'Listen: lo0'}]
-    Options    :
-      Examples: [{config: {'listen on lo0'}, comment: 'Listen: lo0'}]
-      None    : []
+        listen on lo0
+        listen on socket tag SOCKET
+        listen on egress port 25 tls pki mail.example.com hostname mail.example.com filter "greylist"
+        listen on egress port 465 smtps pki mail.example.com hostname mail.example.com auth <credentials> senders <vsenders> masquerade mask-src
+        listen on egress port 587 tls-require pki mail.example.com hostname mail.example.com auth <credentials> senders <vsenders> masquerade mask-src
 
-`opensmtpd_listen_group`
+        action "local_mail" mbox alias <aliases>
+        action "dovecot_lda" mda "/usr/local/libexec/dovecot/dovecot-lda -f '%{sender}' -d '%{dest}'" virtual <vusers>
+        action "outbound" relay helo mail.example.com
 
-    Description: Define the 'opensmtpd_listen_group' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
-    Options    :
-      Examples: [{config: {'listen on lo0'}, comment: 'Listen: lo0'}]
-      None    : []
-
-`opensmtpd_listen_host`
-
-    Description: Define the 'opensmtpd_listen_host' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
-    Options    :
-      Examples: [{config: {'listen on lo0'}, comment: 'Listen: lo0'}]
-      None    : []
-
-`opensmtpd_match_all`
-
-    Description: Define the 'opensmtpd_match_all' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : [{config: {'match for local action "local"'}, comment: 'Match: local'}
-                  {config: {'match for any action "relay"'}, comment: 'Match: relay'}]
-    Options    :
-      Examples: [{config: {'match for local action "local"'}, comment: 'Match: local'}
-                 {config: {'match for any action "relay"'}, comment: 'Match: relay'}]
-      None    : []
-
-`opensmtpd_match_group`
-
-    Description: Define the 'opensmtpd_match_group' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
-    Options    :
-      Examples: [{config: {'match for local action "local"'}, comment: 'Match: local'}
-                 {config: {'match for any action "relay"'}, comment: 'Match: relay'}]
-      None    : []
-
-`opensmtpd_match_host`
-
-    Description: Define the 'opensmtpd_match_host' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
-    Options    :
-      Examples: [{config: {'match for local action "local"'}, comment: 'Match: local'}
-                 {config: {'match for any action "relay"'}, comment: 'Match: relay'}]
-      None    : []
+        match from any for domain <vdomains> action "dovecot_lda"
+        match from local for local action "local_mail"
+        match auth from any for any action "outbound"
+        match tag SOCKET from local for any action "outbound"
 
 `opensmtpd_monit_state`
 
@@ -248,84 +184,78 @@ consult the following sections.
     Options    :
       Examples: 'root@domain.tld' | 'admin@domain.tld' | 'user@domain.tld'
 
-`opensmtpd_secrets_all`
+`opensmtpd_vdomains`
 
-    Description: Define the 'opensmtpd_secrets_all' option.
+    Description: Define the 'opensmtpd_vdomains' option.
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
+    Type       : String
+    Default    : ''
     Options    :
-      Examples: [{label: 'user01_auth', username: 'user01', password: 'S6_SD6B,Ybwt+Np-GuGEh+.p-xUeLbH3', comment: 'user01 credentials'},
-                 {label: 'user02_auth', username: 'user02', password: 'bvU8tP6!MF9t+hudKa,nkjP,r-oKUfip', comment: 'user02 credentials'}]
-      None    : []
+      Examples: |
+        example.com
+        example.org
+      None: ''
 
-`opensmtpd_secrets_group`
+`opensmtpd_vsenders`
 
-    Description: Define the 'opensmtpd_secrets_group' option.
+    Description: Define the 'opensmtpd_vsenders' option.
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
+    Type       : String
+    Default    : ''
     Options    :
-      Examples: [{label: 'user01_auth', username: 'user01', password: 'S6_SD6B,Ybwt+Np-GuGEh+.p-xUeLbH3', comment: 'user01 credentials'},
-                 {label: 'user02_auth', username: 'user02', password: 'bvU8tP6!MF9t+hudKa,nkjP,r-oKUfip', comment: 'user02 credentials'}]
-      None    : []
+      Examples: |
+        user@example.com    user@example.com, info@example.com
+        admin@example.com   admin@example.com, root@example.com
+      None: ''
 
-`opensmtpd_secrets_host`
+`opensmtpd_vusers`
 
-    Description: Define the 'opensmtpd_secrets_host' option.
+    Description: Define the 'opensmtpd_vusers' option.
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
+    Type       : String
+    Default    : ''
     Options    :
-      Examples: [{label: 'user01_auth', username: 'user01', password: 'S6_SD6B,Ybwt+Np-GuGEh+.p-xUeLbH3', comment: 'user01 credentials'},
-                 {label: 'user02_auth', username: 'user02', password: 'bvU8tP6!MF9t+hudKa,nkjP,r-oKUfip', comment: 'user02 credentials'}]
-      None    : []
+      Examples: |
+        # mailboxes
+        user@example.com  vmail
+        admin@example.com vmail
+        # aliases
+        info@example.com       user@example.com
+        abuse@example.com      admin@example.com
+        hostmaster@example.com admin@example.com
+        postmaster@example.com admin@example.com
+        root@example.com       admin@example.com
+      None: ''
 
-`opensmtpd_table_all`
+`opensmtpd_whitelist_domains`
 
-    Description: Define the 'opensmtpd_table_all' option.
+    Description: Define the 'opensmtpd_whitelist_domains' option.
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : [{config: {'table aliases file:/etc/mail/aliases'}, comment: 'Table: aliases'},
-                  {config: {'table secrets file:/etc/mail/secrets'}, comment: 'Table: secrets'}]
+    Type       : String
+    Default    : ''
     Options    :
-      Examples: [{config: {'table aliases file:/etc/mail/aliases'}, comment: 'Table: aliases'},
-                 {config: {'table secrets file:/etc/mail/secrets'}, comment: 'Table: secrets'}]
-      None    : []
+      Examples: |
+        github.com
+        gmail.com
+      None: ''
 
-`opensmtpd_table_group`
+`opensmtpd_whitelist_ips`
 
-    Description: Define the 'opensmtpd_table_group' option.
+    Description: Define the 'opensmtpd_whitelist_ips' option.
     Required   : False
     Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
+    Type       : String
+    Default    : ''
     Options    :
-      Examples: [{config: {'table aliases file:/etc/mail/aliases'}, comment: 'Table: aliases'},
-                 {config: {'table secrets file:/etc/mail/secrets'}, comment: 'Table: secrets'}]
-      None    : []
-
-`opensmtpd_table_host`
-
-    Description: Define the 'opensmtpd_table_host' option.
-    Required   : False
-    Value      : Arbitrary
-    Type       : Array/Hash
-    Default    : []
-    Options    :
-      Examples: [{config: {'table aliases file:/etc/mail/aliases'}, comment: 'Table: aliases'},
-                 {config: {'table secrets file:/etc/mail/secrets'}, comment: 'Table: secrets'}]
-      None    : []
+      Examples: |
+        127.0.0.1
+      None: ''
 
 ## Conflicts
-
-### Roles
-
-`postfix`
 
 ## Dependencies
 

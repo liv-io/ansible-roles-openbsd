@@ -1,0 +1,5 @@
+{{ansible_managed|comment(decoration='#')}}
+
+{% if not (opensmtpd_whitelist_domains == '') %}
+{{opensmtpd_whitelist_domains}}
+{% endif %}

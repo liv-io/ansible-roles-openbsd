@@ -11,15 +11,18 @@
 - name: smtpctl aliases
   command: "{{command_cmd_smtpctl_aliases}}"
 
-- name: start service opensmtpd
+- name: start opensmtpd
   service:
     state: started
     name: "{{service_name_opensmtpd}}"
 
-- name: restart service opensmtpd
+- name: restart opensmtpd
   service:
     state: restarted
     name: "{{service_name_opensmtpd}}"
+
+- name: validate opensmtpd
+  shell: "{{command_cmd_validate_opensmtpd}}"
 
 - name: validate monit
   shell: "{{command_cmd_validate_monit}}"
