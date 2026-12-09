@@ -10,6 +10,16 @@ The headers are:
 - enhancements
 - features
 
+## 3.0.1 (2026-12-09)
+
+### Bugs
+
+- Correct filename of `whitelist-domains` and `whitelist-ips`
+
+### Enhancements
+
+- Improve default OpenSMTPD configuration
+
 ## 3.0.0 (2026-12-09)
 
 ### Changes

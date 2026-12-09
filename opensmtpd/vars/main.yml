@@ -36,15 +36,15 @@ file_owner_vusers: 'root'
 file_group_vusers: '_smtpd'
 
 # whitelist-domains
-file_src_whitelist_domains: 'whitelist_domains'
-file_dst_whitelist_domains: '/etc/mail/whitelist_domains'
+file_src_whitelist_domains: 'whitelist-domains'
+file_dst_whitelist_domains: '/etc/mail/whitelist-domains'
 file_mode_whitelist_domains: '0640'
 file_owner_whitelist_domains: 'root'
 file_group_whitelist_domains: '_smtpd'
 
 # whitelist-ips
-file_src_whitelist_ips: 'whitelist_ips'
-file_dst_whitelist_ips: '/etc/mail/whitelist_ips'
+file_src_whitelist_ips: 'whitelist-ips'
+file_dst_whitelist_ips: '/etc/mail/whitelist-ips'
 file_mode_whitelist_ips: '0640'
 file_owner_whitelist_ips: 'root'
 file_group_whitelist_ips: '_smtpd'

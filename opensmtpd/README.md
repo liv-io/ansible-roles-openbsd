@@ -105,9 +105,9 @@ consult the following sections.
       listen on socket
       listen on lo0
       action "local" mbox alias <aliases>
-      action "relay" relay host smtp://mail
+      action "outbound" relay host smtp://mail
       match from local for local action "local"
-      match for any action "relay"
+      match from local for any action "outbound"
     Options    :
       Examples: |
         pki mail.example.com cert "/etc/lego/certificates/mail.example.com.crt"
