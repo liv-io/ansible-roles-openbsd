@@ -197,7 +197,7 @@ renew_certificates() {
 reload_apps() {
     if [ -n "${DOMAINS}" ]; then
         for app in ${APPS} ; do
-            rcctl check ${app} >/dev/null 2>&1 && rcctl reload ${app}.service || true
+            rcctl check ${app} >/dev/null 2>&1 && rcctl reload ${app} || true
         done
     fi
 }

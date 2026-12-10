@@ -10,7 +10,13 @@ The headers are:
 - enhancements
 - features
 
-## 5.9.0-21 (2026-12-07)
+## 5.9.0-3 (2026-12-10)
+
+### Bugs
+
+- Correct service reload command in script
+
+## 5.9.0-2 (2026-12-07)
 
 ### Bugs
 
