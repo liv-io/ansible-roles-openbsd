@@ -10,6 +10,13 @@ The headers are:
 - enhancements
 - features
 
+## 5.9.0-4 (2026-12-13)
+
+### Enhancements
+
+- Use environment variable for `rcctl` command
+- Send command output to `/dev/null`
+
 ## 5.9.0-3 (2026-12-10)
 
 ### Bugs
