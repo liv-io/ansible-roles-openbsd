@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 3.6.2 (2026-12-15)
+
+### Enhancements
+
+- Minor script improvements
+
 ## 3.6.1 (2026-12-07)
 
 ### Features

@@ -37,7 +37,7 @@ SCRIPT="$(${BASENAME} $0)[$$]" || { echo "Error: Command invoked cannot execute.
 SCRIPT_NAME="$(${BASENAME} $0)" || { echo "Error: Command invoked cannot execute."; exit 126; }
 TIME_START=$(${DATE} '+%s')
 USER='{{file_owner_openntpd_check_time}}'
-LOCKFILE='/var/tmp/openntpd_check-time.lock'
+LOCKFILE='/var/run/openntpd_check-time.lock'
 TEXTFILE_COLLECTOR='{{openntpd_prometheus_textfile_collector}}'
 
 OFFSET_LIMIT='{{openntpd_check_time_offset_limit}}'
@@ -127,17 +127,20 @@ check_script_user() {
 
 create_lockfile() {
     if [ ! -e "${LOCKFILE}" ]; then
-        ${TOUCH} ${LOCKFILE} || log_and_exit_on_error "${?}" 'Could not create lockfile. Please investigate.'
+        ${TOUCH} "${LOCKFILE}" || log_and_exit_on_error "${?}" 'Could not create lockfile. Please investigate.'
+        LOCKFILE_CREATED=1
     else
-        log_and_exit_on_error "${?}" 'Lockfile does already exist. Please investigate.'
+        log_and_exit_on_error '1' 'Lockfile does already exist. Please investigate.'
     fi
 }
 
 remove_lockfile() {
     if [ -e "${LOCKFILE}" ]; then
-        ${RM} -f ${LOCKFILE} || log_and_exit_on_error "${?}" 'Could not remove lockfile. Please investigate.'
+        ${RM} -f "${LOCKFILE}" || log_and_exit_on_error "${?}" 'Could not remove lockfile. Please investigate.'
+        LOCKFILE_CREATED=0
     else
-        log_and_exit_on_error "${?}" 'Lockfile did not exist. Please investigate.'
+        LOCKFILE_CREATED=0
+        log_and_exit_on_error '1' 'Lockfile did not exist. Please investigate.'
     fi
 }
 
@@ -146,7 +149,9 @@ log_and_exit_on_error() {
     local message=${2}
 
     if [ "${exit_code}" -ne 0 ]; then
-        ${RM} -f ${LOCKFILE}
+        if [ "${LOCKFILE_CREATED:-0}" -eq 1 ]; then
+            ${RM} -f "${LOCKFILE}"
+        fi
 
         if [ -t 1 ]; then
             ${ECHO} "$(${DATE} '+%Y-%m-%dT%H:%M:%S%z') - ${HOST} - ${SCRIPT}: ${message}" >&2
@@ -188,10 +193,17 @@ log_and_exit() {
 
 get_system_time_status() {
     local time_initial=0
+    local status
 
     # Wait while 'unsynchronised'
-    while ${NTPCTL} -s status | ${GREP} 'unsynced' >/dev/null 2>&1 ; do
+    while true; do
+        status=$(${NTPCTL} -s status 2>/dev/null)
         log_and_exit_on_error "${?}" 'Unable to get system time status.'
+
+        if ${ECHO} "${status}" | ${GREP} -q 'clock synced'; then
+            break
+        fi
+
         if [ "${time_initial}" -lt 32 ]; then
             time_initial=$(${EXPR} "${time_initial}" + 2)
             ${SLEEP} "${time_initial}"
@@ -202,25 +214,31 @@ get_system_time_status() {
 }
 
 get_system_time_offset() {
-    SENSORS_STATE=$(${NTPCTL} -s Sensors)
+    local ntp_output
 
-    if [ "${SENSORS_STATE}" != "no sensors configured" ]; then
-        OFFSET_RAW=$(${NTPCTL} -s Sensors | ${AWK} '/^ \*/ {gsub(/ms/,"");print $7}')
-        log_and_exit_on_error "${?}" 'Unable to get sensors system time offset.'
-    else
-        OFFSET_RAW=$(${NTPCTL} -s peers | ${AWK} '/^ \*/ {gsub(/ms/,"");print $7}')
-        log_and_exit_on_error "${?}" 'Unable to get peers system time offset.'
-    fi
+    ntp_output=$(${NTPCTL} -s all 2>/dev/null)
+    log_and_exit_on_error "${?}" 'Unable to get system time offset.'
+
+    OFFSET_RAW=$(${ECHO} "${ntp_output}" | ${AWK} '/^ \*/ && $7 ~ /ms$/ {sub(/ms$/, "", $7); print $7; exit}')
+    log_and_exit_on_error "${?}" 'Unable to get system time offset.'
 }
 
 convert_system_time_offset() {
-    OFFSET=$(${ECHO} "${OFFSET_RAW}" | ${SED} -n 's@\([-0-9]*\).*@\1@p' | ${SED} 's@[-]@@g')
-    log_and_exit_on_error "${?}" 'Unable to convert system time offset.'
+    OFFSET=''
+
+    if [ -n "${OFFSET_RAW}" ]; then
+        OFFSET=$(${ECHO} "${OFFSET_RAW}" | ${SED} -n 's@^-\{0,1\}\([0-9][0-9]*\)\(\.[0-9][0-9]*\)\{0,1\}$@\1@p')
+        log_and_exit_on_error "${?}" 'Unable to convert system time offset.'
+
+        if [ -z "${OFFSET}" ]; then
+            log_and_exit_on_error '1' 'Unable to convert system time offset.'
+        fi
+    fi
 }
 
 check_system_time_offset() {
     if [ -z "${OFFSET}" ]; then
-        log_and_exit_on_error '1' 'System time is not synchronized with any peer.'
+        log_and_exit_on_error '1' 'System time is not synchronized with any peer or sensor.'
     elif [ "${OFFSET}" -ge "${OFFSET_LIMIT}" ]; then
         log_and_exit_on_error '1' "System time offset limit exceeded (${OFFSET}/${OFFSET_LIMIT} ms)."
     fi
