@@ -34,7 +34,7 @@ SCRIPT="$(${BASENAME} $0)[$$]" || { echo "Error: Command invoked cannot execute.
 SCRIPT_NAME="$(${BASENAME} $0)" || { echo "Error: Command invoked cannot execute."; exit 126; }
 TIME_START=$(${DATE} '+%s')
 USER='{{file_owner_lego_renew_certificates}}'
-LOCKFILE='/var/tmp/lego_renew-certificates.lock'
+LOCKFILE='/var/run/lego_renew-certificates.lock'
 TEXTFILE_COLLECTOR='{{lego_prometheus_textfile_collector}}'
 
 DOMAINS='{% for item in lego_domains %}{{item}}{% if not loop.last %} {% endif %}{% endfor %}'
@@ -119,17 +119,20 @@ check_script_user() {
 
 create_lockfile() {
     if [ ! -e "${LOCKFILE}" ]; then
-        ${TOUCH} ${LOCKFILE} || log_and_exit_on_error "${?}" 'Could not create lockfile. Please investigate.'
+        ${TOUCH} "${LOCKFILE}" || log_and_exit_on_error "${?}" 'Could not create lockfile. Please investigate.'
+        LOCKFILE_CREATED=1
     else
-        log_and_exit_on_error "${?}" 'Lockfile does already exist. Please investigate.'
+        log_and_exit_on_error '1' 'Lockfile does already exist. Please investigate.'
     fi
 }
 
 remove_lockfile() {
     if [ -e "${LOCKFILE}" ]; then
-        ${RM} -f ${LOCKFILE} || log_and_exit_on_error "${?}" 'Could not remove lockfile. Please investigate.'
+        ${RM} -f "${LOCKFILE}" || log_and_exit_on_error "${?}" 'Could not remove lockfile. Please investigate.'
+        LOCKFILE_CREATED=0
     else
-        log_and_exit_on_error "${?}" 'Lockfile did not exist. Please investigate.'
+        LOCKFILE_CREATED=0
+        log_and_exit_on_error '1' 'Lockfile did not exist. Please investigate.'
     fi
 }
 
@@ -138,7 +141,9 @@ log_and_exit_on_error() {
     local message=${2}
 
     if [ "${exit_code}" -ne 0 ]; then
-        ${RM} -f ${LOCKFILE}
+        if [ "${LOCKFILE_CREATED:-0}" -eq 1 ]; then
+            ${RM} -f "${LOCKFILE}"
+        fi
 
         if [ -t 1 ]; then
             ${ECHO} "$(${DATE} '+%Y-%m-%dT%H:%M:%S%z') - ${HOST} - ${SCRIPT}: ${message}" >&2
@@ -196,9 +201,14 @@ renew_certificates() {
 }
 
 reload_apps() {
+    local app
+
     if [ -n "${DOMAINS}" ]; then
-        for app in ${APPS} ; do
-            ${RCCTL} check ${app} >/dev/null 2>&1 && ${RCCTL} reload ${app} >/dev/null 2>&1 || true
+        for app in ${APPS}; do
+            if ${RCCTL} check "${app}" >/dev/null 2>&1; then
+                ${RCCTL} reload "${app}" >/dev/null 2>&1
+                log_and_exit_on_error "${?}" "Unable to reload application: ${app}"
+            fi
         done
     fi
 }

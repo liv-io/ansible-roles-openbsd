@@ -10,6 +10,16 @@ The headers are:
 - enhancements
 - features
 
+## 5.10.3-1 (2026-12-15)
+
+### Bugs
+
+- Update lego to version 5.10.3
+
+### Enhancements
+
+- Minor script improvements
+
 ## 5.10.2-1 (2026-12-13)
 
 ### Features
