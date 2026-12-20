@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 1.11.1-1 (2026-12-20)
+
+### Enhancements
+
+- Update ipmi_exporter to version 1.11.1
+
 ## 1.10.1-1 (2026-10-29)
 
 ### Changes
