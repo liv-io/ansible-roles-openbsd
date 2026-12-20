@@ -1,0 +1,16 @@
+---
+
+vmpulsed_state: 'enable'
+
+vmpulsed_cache_files:
+  - '/usr/sbin/sshd'
+  - '/sbin/pfctl'
+  - '/usr/lib/libc.so.*'
+
+vmpulsed_interval: 30
+
+vmpulsed_max_load: 20
+
+vmpulsed_ping_target: ''
+
+vmpulsed_monit_state: False

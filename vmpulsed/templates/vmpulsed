@@ -1,0 +1,122 @@
+#!/usr/bin/env sh
+
+{{ansible_managed|comment(decoration='#')}}
+
+# Shell variables
+
+SHELL='/bin/sh'
+PATH='/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin'
+
+# Commands
+
+WHICH='/usr/bin/which' && [ -x ${WHICH} ] || { echo "Error: Command 'which' not found."; exit 127; }
+BASENAME=$(${WHICH} basename) || { echo "Error: Command 'basename' not found."; exit 127; }
+DATE=$(${WHICH} date) || { echo "Error: Command 'date' not found."; exit 127; }
+ECHO=$(${WHICH} echo) || { echo "Error: Command 'echo' not found."; exit 127; }
+EXPR=$(${WHICH} expr) || { echo "Error: Command 'expr' not found."; exit 127; }
+HOSTNAME=$(${WHICH} hostname) || { echo "Error: Command 'hostname' not found."; exit 127; }
+LOGGER=$(${WHICH} logger) || { echo "Error: Command 'logger' not found."; exit 127; }
+RM=$(${WHICH} rm) || { echo "Error: Command 'rm' not found."; exit 127; }
+TOUCH=$(${WHICH} touch) || { echo "Error: Command 'touch' not found."; exit 127; }
+WHOAMI=$(${WHICH} whoami) || { echo "Error: Command 'whoami' not found."; exit 127; }
+
+CAT=$(${WHICH} cat) || { echo "Error: Command 'cat' not found."; exit 127; }
+DD=$(${WHICH} dd) || { echo "Error: Command 'dd' not found."; exit 127; }
+NICE=$(${WHICH} nice) || { echo "Error: Command 'nice' not found."; exit 127; }
+PING=$(${WHICH} ping) || { echo "Error: Command 'ping' not found."; exit 127; }
+SHA256=$(${WHICH} sha256) || { echo "Error: Command 'sha256' not found."; exit 127; }
+SLEEP=$(${WHICH} sleep) || { echo "Error: Command 'sleep' not found."; exit 127; }
+SYSCTL=$(${WHICH} sysctl) || { echo "Error: Command 'sysctl' not found."; exit 127; }
+
+# Environment variables
+
+HOST=$(${HOSTNAME} -s) || { echo "Error: Host name unknown."; exit 68; }
+SCRIPT="$(${BASENAME} $0)[$$]" || { echo "Error: Command invoked cannot execute."; exit 126; }
+SCRIPT_NAME="$(${BASENAME} $0)" || { echo "Error: Command invoked cannot execute."; exit 126; }
+TIME_START=$(${DATE} '+%s')
+
+CACHE_FILES='{% for item in vmpulsed_cache_files %}{{item}}{% if not loop.last %} {% endif %}{% endfor %}'
+INTERVAL={{ vmpulsed_interval }}
+MAX_LOAD={{ vmpulsed_max_load }}
+PING_TARGET='{{ vmpulsed_ping_target }}'
+
+# Functions
+
+log_and_exit_on_error() {
+    local exit_code=${1}
+    local message=${2}
+
+    if [ "${exit_code}" -ne 0 ]; then
+        if [ -t 1 ]; then
+            ${ECHO} "$(${DATE} '+%Y-%m-%dT%H:%M:%S%z') - ${HOST} - ${SCRIPT}: ${message}" >&2
+        fi
+
+        ${LOGGER} -t ${SCRIPT} "${message}"
+
+        exit ${exit_code}
+    fi
+}
+
+log_and_exit() {
+    local time_end=$(${DATE} '+%s')
+    local time_exec=$(${EXPR} ${time_end} - ${TIME_START})
+    local time_hr=$(${DATE} -u -r "${time_exec}" '+%H:%M:%S')
+    local exit_code=${1}
+    local message=${2}
+
+    if [ -t 1 ]; then
+        ${ECHO} "$(${DATE} '+%Y-%m-%dT%H:%M:%S%z') - ${HOST} - ${SCRIPT}: ${message}"
+    fi
+
+    ${LOGGER} -t ${SCRIPT} "${message} Duration: ${time_hr}"
+
+    exit ${exit_code}
+}
+
+vmpulsed() {
+    local cycle=0
+    local load_1m=''
+    local load_frac=''
+    local load_int=''
+    local load_pct=0
+    local load_str=''
+
+    trap 'log_and_exit 0 "Stopped vmpulsed."' INT TERM
+
+    while true; do
+        load_str=$(${SYSCTL} -n vm.loadavg 2>/dev/null)
+        log_and_exit_on_error "${?}" 'Unable to read sysctl vm.loadavg.'
+
+        load_1m=${load_str%% *}
+        load_int=${load_1m%.*}
+        load_frac=${load_1m#*.}
+        load_frac=${load_frac#0}
+        load_pct=$(${EXPR} ${load_int} \* 100 + ${load_frac})
+
+        if [ "${load_pct}" -lt "${MAX_LOAD}" ]; then
+            ${NICE} -n 19 ${DD} if=/dev/urandom bs=65536 count=4 2>/dev/null | \
+            ${NICE} -n 19 ${SHA256} >/dev/null 2>&1
+            log_and_exit_on_error "${?}" 'Unable to execute CPU/RNG vmpulsed pulse.'
+
+            if [ "$(${EXPR} ${cycle} % 6)" -eq 0 ] && [ -n "${CACHE_FILES}" ]; then
+                ${NICE} -n 19 ${CAT} ${CACHE_FILES} >/dev/null 2>&1
+            fi
+
+            if [ "$(${EXPR} ${cycle} % 12)" -eq 0 ] && [ -n "${PING_TARGET}" ]; then
+                ${PING} -q -c 1 -w 1 "${PING_TARGET}" >/dev/null 2>&1
+            fi
+        fi
+
+        cycle=$(${EXPR} ${cycle} + 1)
+        cycle=$(${EXPR} ${cycle} % 120)
+        ${SLEEP} "${INTERVAL}"
+        log_and_exit_on_error "${?}" "Unable to sleep for interval: ${INTERVAL}"
+    done
+}
+
+# Establish run order
+main() {
+    vmpulsed
+}
+
+main

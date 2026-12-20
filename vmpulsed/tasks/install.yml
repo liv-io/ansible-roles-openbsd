@@ -1,0 +1,76 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - vmpulsed
+
+- name: create group vmpulsed
+  group:
+    state: present
+    name: "{{group_name_vmpulsed}}"
+    system: "{{group_system_vmpulsed}}"
+  tags:
+    - vmpulsed
+
+- name: create user vmpulsed
+  user:
+    state: present
+    name: "{{user_name_vmpulsed}}"
+    comment: "{{user_comment_vmpulsed}}"
+    group: "{{user_group_vmpulsed}}"
+    append: "{{user_append_vmpulsed}}"
+    createhome: "{{user_home_create_vmpulsed}}"
+    move_home: "{{user_home_move_vmpulsed}}"
+    remove: "{{user_home_remove_vmpulsed}}"
+    force: "{{user_home_force_vmpulsed}}"
+    password: "{{user_password_vmpulsed}}"
+    update_password: "{{user_password_update_vmpulsed}}"
+    shell: "{{user_shell_vmpulsed}}"
+    system: "{{user_system_vmpulsed}}"
+  tags:
+    - vmpulsed
+
+- name: create file vmpulsed
+  template:
+    src: "{{file_src_vmpulsed}}"
+    dest: "{{file_dst_vmpulsed}}"
+    mode: "{{file_mode_vmpulsed}}"
+    owner: "{{file_owner_vmpulsed}}"
+    group: "{{file_group_vmpulsed}}"
+  tags:
+    - vmpulsed
+
+- name: create file vmpulsed.service
+  template:
+    src: "{{file_src_vmpulsed_service}}"
+    dest: "{{file_dst_vmpulsed_service}}"
+    mode: "{{file_mode_vmpulsed_service}}"
+    owner: "{{file_owner_vmpulsed_service}}"
+    group: "{{file_group_vmpulsed_service}}"
+  tags:
+    - vmpulsed
+
+- name: stat file monit.d
+  stat:
+    path: "{{file_dst_monit_d}}"
+  register: register_monit_d
+  when: (vmpulsed_monit_state == True)
+  tags:
+    - vmpulsed
+
+- name: create file monit.d
+  file:
+    state: directory
+    path: "{{file_dst_monit_d}}"
+    mode: "{{file_mode_monit_d}}"
+    owner: "{{file_owner_monit_d}}"
+    group: "{{file_group_monit_d}}"
+  when: (vmpulsed_monit_state == True) and (register_monit_d.stat.exists == False)
+  tags:
+    - vmpulsed

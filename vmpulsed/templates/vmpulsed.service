@@ -1,0 +1,15 @@
+#!/bin/ksh
+
+{{ansible_managed|comment(decoration='#')}}
+
+daemon="/usr/local/bin/vmpulsed"
+daemon_logger="daemon.info"
+daemon_user="_vmpulsed"
+
+. /etc/rc.d/rc.subr
+
+pexp="(/bin/)?sh ${daemon}${daemon_flags:+ ${daemon_flags}}"
+rc_bg=YES
+rc_reload=NO
+
+rc_cmd $1

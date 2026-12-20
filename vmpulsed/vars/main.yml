@@ -1,0 +1,73 @@
+---
+
+# vmpulsed
+file_src_vmpulsed: 'vmpulsed'
+file_dst_vmpulsed: '/usr/local/bin/vmpulsed'
+file_mode_vmpulsed: '0755'
+file_owner_vmpulsed: 'root'
+file_group_vmpulsed: 'wheel'
+
+# vmpulsed.service
+file_src_vmpulsed_service: 'vmpulsed.service'
+file_dst_vmpulsed_service: '/etc/rc.d/vmpulsed'
+file_mode_vmpulsed_service: '0755'
+file_owner_vmpulsed_service: 'root'
+file_group_vmpulsed_service: 'wheel'
+
+# monit.d
+file_dst_monit_d: '/etc/monit.d'
+file_mode_monit_d: '0750'
+file_owner_monit_d: 'root'
+file_group_monit_d: 'wheel'
+
+# vmpulsed.cfg
+file_src_vmpulsed_cfg: 'vmpulsed.cfg'
+file_dst_vmpulsed_cfg: '/etc/monit.d/vmpulsed.cfg'
+file_mode_vmpulsed_cfg: '0640'
+file_owner_vmpulsed_cfg: 'root'
+file_group_vmpulsed_cfg: 'wheel'
+
+# vmpulsed
+group_name_vmpulsed: '_vmpulsed'
+group_system_vmpulsed: True
+
+# vmpulsed
+user_name_vmpulsed: '_vmpulsed'
+user_comment_vmpulsed: 'vmpulsed'
+user_group_vmpulsed: '_vmpulsed'
+user_append_vmpulsed: False
+user_home_create_vmpulsed: False
+user_home_move_vmpulsed: False
+user_home_remove_vmpulsed: True
+user_home_force_vmpulsed: False
+user_password_vmpulsed: '!'
+user_password_update_vmpulsed: 'always'
+user_shell_vmpulsed: '/sbin/nologin'
+user_system_vmpulsed: True
+
+# check vmpulsed
+command_cmd_check_vmpulsed: 'rcctl check vmpulsed'
+
+# disable vmpulsed
+command_cmd_disable_vmpulsed: 'rcctl disable vmpulsed'
+
+# enable vmpulsed
+command_cmd_enable_vmpulsed: 'rcctl enable vmpulsed'
+
+# start vmpulsed
+command_cmd_start_vmpulsed: 'rcctl start vmpulsed'
+
+# status vmpulsed
+command_cmd_status_vmpulsed: 'rcctl get vmpulsed status'
+
+# stop vmpulsed
+command_cmd_stop_vmpulsed: 'rcctl stop vmpulsed'
+
+# reload monit
+command_cmd_reload_monit: 'rcctl get monit > /dev/null 2>&1 && rcctl reload monit || true'
+
+# validate monit
+command_cmd_validate_monit: 'rcctl get monit > /dev/null 2>&1 && monit -t || true'
+
+# vmpulsed
+service_name_vmpulsed: 'vmpulsed'

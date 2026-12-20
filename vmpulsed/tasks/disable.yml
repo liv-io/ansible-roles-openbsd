@@ -1,0 +1,51 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - vmpulsed
+
+- name: remove file vmpulsed.cfg
+  file:
+    state: absent
+    path: "{{file_dst_vmpulsed_cfg}}"
+  notify: reload monit
+  tags:
+    - vmpulsed
+
+- name: status vmpulsed
+  command: "{{command_cmd_status_vmpulsed}}"
+  register: register_status_vmpulsed
+  changed_when: (register_status_vmpulsed.rc > 1)
+  failed_when: (register_status_vmpulsed.rc > 1)
+  check_mode: False
+  tags:
+    - vmpulsed
+
+- name: disable vmpulsed
+  command: "{{command_cmd_disable_vmpulsed}}"
+  check_mode: False
+  when: register_status_vmpulsed.rc == 0
+  tags:
+    - vmpulsed
+
+- name: check vmpulsed
+  command: "{{command_cmd_check_vmpulsed}}"
+  register: register_check_vmpulsed
+  changed_when: (register_check_vmpulsed.rc > 1)
+  failed_when: (register_check_vmpulsed.rc > 1)
+  check_mode: False
+  tags:
+    - vmpulsed
+
+- name: stop vmpulsed
+  command: "{{command_cmd_stop_vmpulsed}}"
+  check_mode: False
+  when: register_check_vmpulsed.rc == 0
+  tags:
+    - vmpulsed
