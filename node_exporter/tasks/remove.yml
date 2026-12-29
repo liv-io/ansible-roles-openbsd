@@ -42,6 +42,20 @@
   tags:
     - node_exporter
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - node_exporter
+
+- name: remove package node_exporter
+  command: "{{command_cmd_package_delete}} {{package_name_node_exporter}}"
+  when: (package_name_node_exporter in package_info.stdout_lines)
+  tags:
+    - node_exporter
+
 - name: config line node_exporter_flags
   lineinfile:
     state: absent

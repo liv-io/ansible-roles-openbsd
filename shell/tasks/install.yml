@@ -10,10 +10,17 @@
   tags:
     - shell
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - shell
+
 - name: install package colorls
-  package:
-    state: present
-    name: "{{package_name_colorls}}"
+  command: "{{command_cmd_package_install}} {{package_name_colorls}}"
+  when: (package_name_colorls not in package_info.stdout_lines)
   tags:
     - shell
 

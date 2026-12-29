@@ -10,10 +10,17 @@
   tags:
     - rsyslog
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - rsyslog
+
 - name: install package rsyslog
-  package:
-    state: present
-    name: "{{package_name_rsyslog}}"
+  command: "{{command_cmd_package_install}} {{package_name_rsyslog}}"
+  when: (package_name_rsyslog not in package_info.stdout_lines)
   tags:
     - rsyslog
 

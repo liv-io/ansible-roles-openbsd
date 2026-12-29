@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 2.2.2 (2026-12-29)
+
+### Enhancements
+
+- Avoid Ansible module `package` to eliminate dependency on Ansible community modules
+
 ## 2.2.1 (2026-12-15)
 
 ### Enhancements

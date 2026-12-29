@@ -42,10 +42,17 @@
   tags:
     - squid
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - squid
+
 - name: remove package squid
-  package:
-    state: absent
-    name: "{{package_name_squid}}"
+  command: "{{command_cmd_package_delete}} {{package_name_squid}}"
+  when: (package_name_squid in package_info.stdout_lines)
   tags:
     - squid
 

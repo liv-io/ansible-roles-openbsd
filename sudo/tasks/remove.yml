@@ -10,10 +10,17 @@
   tags:
     - sudo
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - sudo
+
 - name: remove package sudo
-  package:
-    state: absent
-    name: "{{package_name_sudo}}"
+  command: "{{command_cmd_package_delete}} {{package_name_sudo}}"
+  when: (package_name_sudo in package_info.stdout_lines)
   tags:
     - sudo
 

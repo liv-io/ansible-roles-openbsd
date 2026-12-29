@@ -87,6 +87,15 @@ cron_weekday_restic_run_backup: "{{restic_run_backup_weekday}}"
 cron_user_restic_run_backup: "{{file_owner_restic_run_backup}}"
 cron_job_restic_run_backup: "{{file_dst_restic_run_backup}}"
 
+# delete package
+command_cmd_package_delete: "pkg_delete -I"
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"
+
 # reload pf
 command_cmd_reload_pf: 'rcctl get pf | grep -i "YES" > /dev/null 2>&1 && pfctl -f /etc/pf.conf || true'
 

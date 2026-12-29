@@ -94,6 +94,15 @@ file_mode_includes_conf: '0600'
 file_owner_includes_conf: 'root'
 file_group_includes_conf: 'wheel'
 
+# delete package
+command_cmd_package_delete: "pkg_delete -I"
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"
+
 # create cache_dir
 command_cmd_create_cache_dir: 'squid -z > /dev/null 2>&1'
 

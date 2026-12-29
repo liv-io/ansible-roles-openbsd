@@ -65,6 +65,12 @@ user_password_update_unbound_adblock: 'always'
 user_shell_unbound_adblock: '/bin/sh'
 user_system_unbound_adblock: True
 
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"
+
 # service
 service: '/usr/sbin/rcctl'
 

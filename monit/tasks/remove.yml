@@ -32,10 +32,17 @@
   tags:
     - monit
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - monit
+
 - name: remove package monit
-  package:
-    state: absent
-    name: "{{package_name_monit}}"
+  command: "{{command_cmd_package_delete}} {{package_name_monit}}"
+  when: (package_name_monit in package_info.stdout_lines)
   tags:
     - monit
 

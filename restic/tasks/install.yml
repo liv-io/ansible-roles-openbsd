@@ -10,10 +10,17 @@
   tags:
     - restic
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - restic
+
 - name: install package restic
-  package:
-    state: present
-    name: "{{package_name_restic}}"
+  command: "{{command_cmd_package_install}} {{package_name_restic}}"
+  when: (package_name_restic not in package_info.stdout_lines)
   tags:
     - restic
 

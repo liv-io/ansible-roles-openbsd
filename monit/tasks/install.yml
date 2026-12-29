@@ -10,10 +10,17 @@
   tags:
     - monit
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - monit
+
 - name: install package monit
-  package:
-    state: present
-    name: "{{package_name_monit}}"
+  command: "{{command_cmd_package_install}} {{package_name_monit}}"
+  when: (package_name_monit not in package_info.stdout_lines)
   tags:
     - monit
 

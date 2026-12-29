@@ -42,10 +42,17 @@
   tags:
     - ipmi_exporter
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - ipmi_exporter
+
 - name: remove package freeipmi
-  package:
-    state: absent
-    name: "{{package_name_freeipmi}}"
+  command: "{{command_cmd_package_delete}} {{package_name_freeipmi}}"
+  when: (package_name_freeipmi in package_info.stdout_lines)
   tags:
     - ipmi_exporter
 

@@ -10,10 +10,17 @@
   tags:
     - rest_server
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - rest_server
+
 - name: install package gnu-tar
-  package:
-    state: present
-    name: "{{package_name_gnu_tar}}"
+  command: "{{command_cmd_package_install}} {{package_name_gnu_tar}}"
+  when: (package_name_gnu_tar not in package_info.stdout_lines)
   tags:
     - rest_server
 

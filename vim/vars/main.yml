@@ -12,3 +12,12 @@ file_dst_defaults_vim: '/usr/local/share/vim/vim92/defaults.vim'
 file_mode_defaults_vim: '0644'
 file_owner_defaults_vim: 'root'
 file_group_defaults_vim: 'wheel'
+
+# delete package
+command_cmd_package_delete: "pkg_delete -I"
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"

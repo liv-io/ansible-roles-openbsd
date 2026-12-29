@@ -10,10 +10,17 @@
   tags:
     - bash
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - bash
+
 - name: remove package bash
-  package:
-    state: absent
-    name: "{{package_name_bash}}"
+  command: "{{command_cmd_package_delete}} {{package_name_bash}}"
+  when: (package_name_bash in package_info.stdout_lines)
   tags:
     - bash
 

@@ -10,10 +10,17 @@
   tags:
     - vim
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - vim
+
 - name: remove package vim
-  package:
-    state: absent
-    name: "{{package_name_vim}}"
+  command: "{{command_cmd_package_delete}} {{package_name_vim}}"
+  when: (package_name_vim in package_info.stdout_lines)
   tags:
     - vim
 

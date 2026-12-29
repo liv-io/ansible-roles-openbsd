@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 1.8.1 (2026-12-29)
+
+### Enhancements
+
+- Avoid Ansible module `package` to eliminate dependency on Ansible community modules
+
 ## 1.8.0 (2026-10-21)
 
 ### Changes

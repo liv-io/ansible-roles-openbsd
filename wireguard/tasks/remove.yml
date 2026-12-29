@@ -10,10 +10,17 @@
   tags:
     - wireguard
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - wireguard
+
 - name: remove package wireguard-tools
-  package:
-    state: absent
-    name: "{{package_name_wireguard_tools}}"
+  command: "{{command_cmd_package_delete}} {{package_name_wireguard_tools}}"
+  when: (package_name_wireguard_tools in package_info.stdout_lines)
   tags:
     - wireguard
 

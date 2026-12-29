@@ -112,6 +112,12 @@ user_password_update_rest_server: 'always'
 user_shell_rest_server: '/sbin/nologin'
 user_system_rest_server: True
 
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"
+
 # check rest_server
 command_cmd_check_rest_server: 'rcctl check rest_server'
 

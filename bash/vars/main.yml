@@ -22,3 +22,12 @@ file_dst_zz_bash_bash: '/etc/profile.d/zz_bash.bash'
 file_mode_zz_bash_bash: '0644'
 file_owner_zz_bash_bash: 'root'
 file_group_zz_bash_bash: 'wheel'
+
+# delete package
+command_cmd_package_delete: "pkg_delete -I"
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"

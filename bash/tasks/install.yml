@@ -10,10 +10,17 @@
   tags:
     - bash
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - bash
+
 - name: install package bash
-  package:
-    state: present
-    name: "{{package_name_bash}}"
+  command: "{{command_cmd_package_install}} {{package_name_bash}}"
+  when: (package_name_bash not in package_info.stdout_lines)
   tags:
     - bash
 

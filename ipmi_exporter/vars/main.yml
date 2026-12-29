@@ -110,6 +110,15 @@ user_password_update_ipmi_exporter: 'always'
 user_shell_ipmi_exporter: '/sbin/nologin'
 user_system_ipmi_exporter: True
 
+# delete package
+command_cmd_package_delete: "pkg_delete -I"
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"
+
 # check ipmi_exporter
 command_cmd_check_ipmi_exporter: 'rcctl check ipmi_exporter'
 

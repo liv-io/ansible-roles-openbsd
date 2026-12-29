@@ -29,3 +29,9 @@ file_dst_z_shell_shell: '/etc/profile.d/z_shell.sh'
 file_mode_z_shell_shell: '0644'
 file_owner_z_shell_shell: 'root'
 file_group_z_shell_shell: 'wheel'
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"

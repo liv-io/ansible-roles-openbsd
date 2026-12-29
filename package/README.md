@@ -12,7 +12,7 @@ consult the following sections.
 ### Inactive
 
 ```
-- package: all
+- hosts: all
   roles:
     - role: package
   vars:

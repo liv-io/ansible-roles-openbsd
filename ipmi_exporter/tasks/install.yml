@@ -10,10 +10,17 @@
   tags:
     - ipmi_exporter
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - ipmi_exporter
+
 - name: install package freeipmi
-  package:
-    state: present
-    name: "{{package_name_freeipmi}}"
+  command: "{{command_cmd_package_install}} {{package_name_freeipmi}}"
+  when: (package_name_freeipmi not in package_info.stdout_lines)
   tags:
     - ipmi_exporter
 
