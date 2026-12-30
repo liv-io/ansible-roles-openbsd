@@ -1,0 +1,111 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - dovecot
+
+- name: create group vmail
+  group:
+    state: present
+    name: "{{group_name_vmail}}"
+    gid: "{{group_gid_vmail}}"
+    system: "{{group_system_vmail}}"
+  tags:
+    - dovecot
+
+- name: create user vmail
+  user:
+    state: present
+    name: "{{user_name_vmail}}"
+    comment: "{{user_comment_vmail}}"
+    uid: "{{user_uid_vmail}}"
+    group: "{{user_group_vmail}}"
+    append: "{{user_append_vmail}}"
+    createhome: "{{user_home_create_vmail}}"
+    move_home: "{{user_home_move_vmail}}"
+    remove: "{{user_home_remove_vmail}}"
+    force: "{{user_home_force_vmail}}"
+    password: "{{user_password_vmail}}"
+    update_password: "{{user_password_update_vmail}}"
+    shell: "{{user_shell_vmail}}"
+    system: "{{user_system_vmail}}"
+  tags:
+    - dovecot
+
+- name: create file data.dir
+  file:
+    state: directory
+    path: "{{file_dst_data_dir}}"
+    mode: "{{file_mode_data_dir}}"
+    owner: "{{file_owner_data_dir}}"
+    group: "{{file_group_data_dir}}"
+  tags:
+    - dovecot
+
+- name: create file vmail.dir
+  file:
+    state: directory
+    path: "{{file_dst_vmail_dir}}"
+    mode: "{{file_mode_vmail_dir}}"
+    owner: "{{file_owner_vmail_dir}}"
+    group: "{{file_group_vmail_dir}}"
+  tags:
+    - dovecot
+
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - dovecot
+
+- name: install package dovecot
+  command: "{{command_cmd_package_install}} {{package_name_dovecot}}"
+  when: (package_name_dovecot not in package_info.stdout_lines)
+  tags:
+    - dovecot
+
+- name: stat file monit.d
+  stat:
+    path: "{{file_dst_monit_d}}"
+  register: register_monit_d
+  when: (dovecot_monit_state == True)
+  tags:
+    - dovecot
+
+- name: create file monit.d
+  file:
+    state: directory
+    path: "{{file_dst_monit_d}}"
+    mode: "{{file_mode_monit_d}}"
+    owner: "{{file_owner_monit_d}}"
+    group: "{{file_group_monit_d}}"
+  when: (dovecot_monit_state == True) and (register_monit_d.stat.exists == False)
+  tags:
+    - dovecot
+
+- name: stat file pf.d
+  stat:
+    path: "{{file_dst_pf_d}}"
+  register: register_pf_d
+  when: (dovecot_pf_state == True)
+  tags:
+    - dovecot
+
+- name: create file pf.d
+  file:
+    state: directory
+    path: "{{file_dst_pf_d}}"
+    mode: "{{file_mode_pf_d}}"
+    owner: "{{file_owner_pf_d}}"
+    group: "{{file_group_pf_d}}"
+  when: (dovecot_pf_state == True) and (register_pf_d.stat.exists == False)
+  tags:
+    - dovecot

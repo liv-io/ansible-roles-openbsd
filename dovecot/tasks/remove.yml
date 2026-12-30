@@ -1,0 +1,164 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - dovecot
+
+- name: status dovecot
+  command: "{{command_cmd_status_dovecot}}"
+  register: register_status_dovecot
+  changed_when: (register_status_dovecot.rc > 1)
+  failed_when: (register_status_dovecot.rc > 1)
+  check_mode: False
+  tags:
+    - dovecot
+
+- name: disable dovecot
+  command: "{{command_cmd_disable_dovecot}}"
+  check_mode: False
+  when: register_status_dovecot.rc == 0
+  tags:
+    - dovecot
+
+- name: check dovecot
+  command: "{{command_cmd_check_dovecot}}"
+  register: register_check_dovecot
+  changed_when: (register_check_dovecot.rc > 1)
+  failed_when: (register_check_dovecot.rc > 1)
+  check_mode: False
+  tags:
+    - dovecot
+
+- name: stop dovecot
+  command: "{{command_cmd_stop_dovecot}}"
+  check_mode: False
+  when: register_check_dovecot.rc == 0
+  tags:
+    - dovecot
+
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - dovecot
+
+- name: remove package dovecot
+  command: "{{command_cmd_package_delete}} {{package_name_dovecot}}"
+  when: (package_name_dovecot in package_info.stdout_lines)
+  tags:
+    - dovecot
+
+- name: remove user vmail
+  user:
+    state: absent
+    name: "{{user_name_vmail}}"
+    remove: "{{user_home_remove_vmail}}"
+    force: "{{user_home_force_vmail}}"
+  tags:
+    - dovecot
+
+- name: remove group vmail
+  group:
+    state: absent
+    name: "{{group_name_vmail}}"
+  tags:
+    - dovecot
+
+- name: remove file 10-auth.conf
+  template:
+    state: absent
+    path: "{{file_dst_}}"
+  tags:
+    - dovecot
+
+- name: remove file 10-auth.conf
+  template:
+    state: absent
+    path: "{{file_dst_10_auth_conf}}"
+  tags:
+    - dovecot
+
+- name: remove file 10-mail.conf
+  template:
+    state: absent
+    path: "{{file_dst_10_mail_conf}}"
+  tags:
+    - dovecot
+
+- name: remove file 10-master.conf
+  template:
+    state: absent
+    path: "{{file_dst_10_master_conf}}"
+  tags:
+    - dovecot
+
+- name: remove file 10-ssl.conf
+  template:
+    state: absent
+    path: "{{file_dst_10_ssl_conf}}"
+  tags:
+    - dovecot
+
+- name: remove file 15-lda.conf
+  template:
+    state: absent
+    path: "{{file_dst_15_lda_conf}}"
+  tags:
+    - dovecot
+
+- name: remove file auth-passwdfile.conf.ext
+  template:
+    state: absent
+    path: "{{file_dst_auth_passwdfile_conf_ext}}"
+  tags:
+    - dovecot
+
+- name: remove file users
+  template:
+    state: absent
+    path: "{{file_dst_users}}"
+  tags:
+    - dovecot
+
+- name: remove file dovecot.conf
+  template:
+    state: absent
+    path: "{{file_dst_dovecot_cfg}}"
+  tags:
+    - dovecot
+
+- name: remove file dovecot.cfg
+  file:
+    state: absent
+    path: "{{file_dst_dovecot_cfg}}"
+  notify: reload monit
+  tags:
+    - dovecot
+
+- name: config file includes.conf
+  lineinfile:
+    state: absent
+    regexp: "{{file_regexp_includes_conf}}"
+    path: "{{file_dst_includes_conf}}"
+    create: True
+  notify:
+    - validate pf
+    - reload pf
+  tags:
+    - dovecot
+
+- name: remove file dovecot.pf
+  file:
+    state: absent
+    path: "{{file_dst_dovecot_pf}}"
+  notify: reload pf
+  tags:
+    - dovecot

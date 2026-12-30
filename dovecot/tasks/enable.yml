@@ -1,0 +1,205 @@
+---
+
+- name: include variables
+  include_vars: "{{lookup('first_found', params)}}"
+  vars:
+    params:
+      files:
+        - "vars/{{ansible_distribution_version}}.yml"
+        - 'vars/main.yml'
+  tags:
+    - dovecot
+
+- name: create file 10-auth.conf
+  template:
+    src: "{{file_src_10_auth_conf}}"
+    dest: "{{file_dst_10_auth_conf}}"
+    mode: "{{file_mode_10_auth_conf}}"
+    owner: "{{file_owner_10_auth_conf}}"
+    group: "{{file_group_10_auth_conf}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file 10-mail.conf
+  template:
+    src: "{{file_src_10_mail_conf}}"
+    dest: "{{file_dst_10_mail_conf}}"
+    mode: "{{file_mode_10_mail_conf}}"
+    owner: "{{file_owner_10_mail_conf}}"
+    group: "{{file_group_10_mail_conf}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file 10-master.conf
+  template:
+    src: "{{file_src_10_master_conf}}"
+    dest: "{{file_dst_10_master_conf}}"
+    mode: "{{file_mode_10_master_conf}}"
+    owner: "{{file_owner_10_master_conf}}"
+    group: "{{file_group_10_master_conf}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file 10-ssl.conf
+  template:
+    src: "{{file_src_10_ssl_conf}}"
+    dest: "{{file_dst_10_ssl_conf}}"
+    mode: "{{file_mode_10_ssl_conf}}"
+    owner: "{{file_owner_10_ssl_conf}}"
+    group: "{{file_group_10_ssl_conf}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file 15-lda.conf
+  template:
+    src: "{{file_src_15_lda_conf}}"
+    dest: "{{file_dst_15_lda_conf}}"
+    mode: "{{file_mode_15_lda_conf}}"
+    owner: "{{file_owner_15_lda_conf}}"
+    group: "{{file_group_15_lda_conf}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file auth-passwdfile.conf.ext
+  template:
+    src: "{{file_src_auth_passwdfile_conf_ext}}"
+    dest: "{{file_dst_auth_passwdfile_conf_ext}}"
+    mode: "{{file_mode_auth_passwdfile_conf_ext}}"
+    owner: "{{file_owner_auth_passwdfile_conf_ext}}"
+    group: "{{file_group_auth_passwdfile_conf_ext}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file users
+  template:
+    src: "{{file_src_users}}"
+    dest: "{{file_dst_users}}"
+    mode: "{{file_mode_users}}"
+    owner: "{{file_owner_users}}"
+    group: "{{file_group_users}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  no_log: True
+  tags:
+    - dovecot
+
+- name: create file dovecot.conf
+  template:
+    src: "{{file_src_dovecot_conf}}"
+    dest: "{{file_dst_dovecot_conf}}"
+    mode: "{{file_mode_dovecot_conf}}"
+    owner: "{{file_owner_dovecot_conf}}"
+    group: "{{file_group_dovecot_conf}}"
+  notify:
+    - validate dovecot
+    - restart dovecot
+  tags:
+    - dovecot
+
+- name: create file dovecot.cfg
+  template:
+    src: "{{file_src_dovecot_cfg}}"
+    dest: "{{file_dst_dovecot_cfg}}"
+    mode: "{{file_mode_dovecot_cfg}}"
+    owner: "{{file_owner_dovecot_cfg}}"
+    group: "{{file_group_dovecot_cfg}}"
+  notify:
+    - validate monit
+    - reload monit
+  when: (dovecot_monit_state == True)
+  tags:
+    - dovecot
+
+- name: remove file dovecot.cfg
+  file:
+    state: absent
+    path: "{{file_dst_dovecot_cfg}}"
+  notify: reload monit
+  when: (dovecot_monit_state == False)
+  tags:
+    - dovecot
+
+- name: create file dovecot.pf
+  template:
+    src: "{{file_src_dovecot_pf}}"
+    dest: "{{file_dst_dovecot_pf}}"
+    mode: "{{file_mode_dovecot_pf}}"
+    owner: "{{file_owner_dovecot_pf}}"
+    group: "{{file_group_dovecot_pf}}"
+  notify: reload pf
+  when: (dovecot_pf_state == True)
+  tags:
+    - dovecot
+
+- name: remove file dovecot.pf
+  file:
+    state: absent
+    path: "{{file_dst_dovecot_pf}}"
+  notify: reload pf
+  when: (dovecot_pf_state == False)
+  tags:
+    - dovecot
+
+- name: config file includes.conf
+  lineinfile:
+    state: "{{'present' if (dovecot_pf_state == True) else 'absent'}}"
+    line: "{{file_line_includes_conf}}"
+    regexp: "{{file_regexp_includes_conf}}"
+    dest: "{{file_dst_includes_conf}}"
+    create: True
+  notify:
+    - validate pf
+    - reload pf
+  tags:
+    - dovecot
+
+- name: status dovecot
+  command: "{{command_cmd_status_dovecot}}"
+  register: register_status_dovecot
+  changed_when: (register_status_dovecot.rc > 1)
+  failed_when: (register_status_dovecot.rc > 1)
+  check_mode: False
+  tags:
+    - dovecot
+
+- name: enable dovecot
+  command: "{{command_cmd_enable_dovecot}}"
+  check_mode: False
+  when: (register_status_dovecot.rc == 1)
+  tags:
+    - dovecot
+
+- name: check dovecot
+  command: "{{command_cmd_check_dovecot}}"
+  register: register_check_dovecot
+  changed_when: (register_check_dovecot.rc > 1)
+  failed_when: (register_check_dovecot.rc > 1)
+  check_mode: False
+  tags:
+    - dovecot
+
+- name: start dovecot
+  command: "{{command_cmd_start_dovecot}}"
+  check_mode: False
+  when: (register_check_dovecot.rc == 1)
+  tags:
+    - dovecot

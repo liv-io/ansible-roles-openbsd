@@ -1,0 +1,15 @@
+---
+
+dovecot_state: 'enable'
+
+dovecot_users: ''
+
+dovecot_monit_state: False
+
+dovecot_pf_filters: |
+  pass in inet proto tcp from { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } to port 993 # imap from internal private addresses
+  pass in inet6 proto tcp from fc00::/7 to port 993 # imap from unique local addresses
+
+dovecot_pf_state: False
+
+dovecot_postmaster_address: "root@{{ansible_domain}}"
