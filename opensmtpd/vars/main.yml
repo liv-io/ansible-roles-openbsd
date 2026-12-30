@@ -1,5 +1,8 @@
 ---
 
+# opensmtpd-filter-spfgreylist
+package_name_opensmtpd_filter_spfgreylist: 'opensmtpd-filter-spfgreylist'
+
 # aliases
 file_src_aliases: 'aliases'
 file_dst_aliases: '/etc/mail/aliases'
@@ -89,6 +92,15 @@ file_regexp_includes_conf: "^include '{{file_dst_opensmtpd_pf}}'$"
 file_mode_includes_conf: '0600'
 file_owner_includes_conf: 'root'
 file_group_includes_conf: 'wheel'
+
+# delete package
+command_cmd_package_delete: "pkg_delete -I"
+
+# check package
+command_cmd_package_info: "pkg_info -qz | sed -n 'p; s/--$//p'"
+
+# install package
+command_cmd_package_install: "pkg_add -I"
 
 # pkill postfix
 command_cmd_pkill_postfix: 'pkill master ; true'

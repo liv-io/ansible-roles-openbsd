@@ -123,7 +123,7 @@ consult the following sections.
         table vusers        file:/etc/mail/vusers
         table whitelist_ips file:/etc/mail/whitelist-ips
 
-        filter "greylist" proc-exec "/usr/local/libexec/smtpd/filter-spfgreylist -wl-domain /etc/mail/whitelist-domains -wl-ip /etc/mail/whitelist-ips"
+        filter "greylist" proc-exec "/usr/local/libexec/smtpd/filter-spfgreylist -passtime 120 -wl-domain /etc/mail/whitelist-domains -wl-ip /etc/mail/whitelist-ips"
 
         listen on lo0
         listen on socket tag SOCKET
@@ -156,14 +156,14 @@ consult the following sections.
     Value      : Arbitrary
     Type       : String
     Default    : |
-      pass in inet proto tcp from { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } to port 25 # smtp from internal private addresses
-      pass in inet6 proto tcp from fc00::/7 to port 25 # smtp from unique local addresses
-      pass out inet proto tcp to { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } port 25 # smtp to internal private addresses
-      pass out inet6 proto tcp to fc00::/7 port 25 # smtp to unique local addresses
+      pass in inet proto tcp from { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } to port { 25, 465, 587 } # smtp from internal private addresses
+      pass in inet6 proto tcp from fc00::/7 to port { 25, 465, 587 } # smtp from unique local addresses
+      pass out inet proto tcp to { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } port { 25, 465, 587 } # smtp to internal private addresses
+      pass out inet6 proto tcp to fc00::/7 port { 25, 465, 587 } # smtp to unique local addresses
     Options    :
       Examples: |
-        pass in inet proto tcp from 10.0.0.0/8 to port 25 # smtp from internal-networks
-        pass out inet proto tcp to 10.0.0.0/8 port 25 # smtp to internal-networks
+        pass in inet proto tcp from 10.0.0.0/8 to port { 25, 465, 587 } # smtp from internal-networks
+        pass out inet proto tcp to 10.0.0.0/8 port { 25, 465, 587 } # smtp to internal-networks
 
 `opensmtpd_pf_state`
 
@@ -258,6 +258,15 @@ consult the following sections.
 ## Conflicts
 
 ## Dependencies
+
+### Packages
+
+`opensmtpd-filter-spfgreylist`
+
+    Version: >= 1.0.0
+    Name   :
+      OpenBSD 7.9: 'opensmtpd-filter-spfgreylist'
+      OpenBSD 8.0: 'opensmtpd-filter-spfgreylist'
 
 ## Requirements
 

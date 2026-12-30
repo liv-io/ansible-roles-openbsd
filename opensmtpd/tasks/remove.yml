@@ -42,6 +42,20 @@
   tags:
     - opensmtpd
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - opensmtpd
+
+- name: remove package opensmtpd-filter-spfgreylist
+  command: "{{command_cmd_package_delete}} {{package_name_opensmtpd_filter_spfgreylist}}"
+  when: (package_name_opensmtpd_filter_spfgreylist in package_info.stdout_lines)
+  tags:
+    - opensmtpd
+
 - name: remove file credentials
   template:
     state: absent

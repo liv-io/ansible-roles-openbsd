@@ -10,6 +10,20 @@
   tags:
     - opensmtpd
 
+- name: check package
+  shell: "{{command_cmd_package_info}}"
+  register: package_info
+  changed_when: False
+  check_mode: False
+  tags:
+    - opensmtpd
+
+- name: install package opensmtpd-filter-spfgreylist
+  command: "{{command_cmd_package_install}} {{package_name_opensmtpd_filter_spfgreylist}}"
+  when: (package_name_opensmtpd_filter_spfgreylist not in package_info.stdout_lines)
+  tags:
+    - opensmtpd
+
 - name: stat file monit.d
   stat:
     path: "{{file_dst_monit_d}}"

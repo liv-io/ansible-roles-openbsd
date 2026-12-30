@@ -10,6 +10,17 @@ The headers are:
 - enhancements
 - features
 
+## 3.0.2 (2026-12-30)
+
+### Bugs
+
+- Add missing package `opensmtpd-filter-spfgreylist`
+
+### Enhancements
+
+- Add missing SMTP ports (465/tcp, 587/tcp) to PF ruleset
+- Add missing SMTP ports (465/tcp, 587/tcp) to monit check
+
 ## 3.0.1 (2026-12-09)
 
 ### Bugs
