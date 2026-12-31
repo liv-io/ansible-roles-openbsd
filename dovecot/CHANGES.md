@@ -10,6 +10,12 @@ The headers are:
 - enhancements
 - features
 
+## 0.1.1 (2026-12-31)
+
+### Enhancements
+
+- Upgrade to strong ciphers
+
 ## 0.1.0 (2026-12-30)
 
 ### Features
